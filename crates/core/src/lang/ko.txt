@@ -562,3 +562,5 @@ Disk Management = 디스크 관리
 Computer Management = 컴퓨터 관리
 File Explorer = 파일 탐색기
 Run… = 실행…
+Terminal = 터미널
+Terminal (Admin) = 터미널(관리자)

@@ -3,6 +3,13 @@
 What is under a version here becomes the text of its release, and what the program shows before it updates. So it is written for
 those who use Smooth: what they will notice, in plain words.
 
+## 0.6.1
+
+- Обновлены русские подписи в настройках и на панели задач.
+- Win+X раскрывает стеклянное меню из капсулы. Команды «Терминал» и «Терминал (Администратор)» переведены на все языки интерфейса.
+- По нажатию на дату или время из островка часов раскрывается календарь с секундами.
+- Добавлена установка двойным щелчком по Smooth-Setup.exe с сохранением профиля и существующей автозагрузки.
+
 ## 0.6.0
 
 ### New

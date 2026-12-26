@@ -563,3 +563,5 @@ Disk Management = Administración de discos
 Computer Management = Administración de equipos
 File Explorer = Explorador de archivos
 Run… = Ejecutar…
+Terminal = Terminal
+Terminal (Admin) = Terminal (Administrador)

@@ -561,3 +561,5 @@ Disk Management = Lemezkezelés
 Computer Management = Számítógép-kezelés
 File Explorer = Fájlkezelő
 Run… = Futtatás…
+Terminal = Terminál
+Terminal (Admin) = Terminál (rendszergazda)

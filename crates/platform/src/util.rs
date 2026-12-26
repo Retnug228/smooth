@@ -245,8 +245,24 @@ pub fn monitor_at(x: i32, y: i32) -> isize {
 /// Resolve built-in Win+X commands without searching the working directory.
 pub fn system_tool(name: &'static str, admin: bool) -> bool {
     use windows::Win32::System::SystemInformation::{GetSystemDirectoryW, GetWindowsDirectoryW};
+    if name == "wt.exe" {
+        if let Some(local) = std::env::var_os("LOCALAPPDATA") {
+            let alias = std::path::PathBuf::from(local).join(r"Microsoft\WindowsApps\wt.exe");
+            if alias.is_absolute() && alias.symlink_metadata().is_ok() {
+                // A cancelled UAC prompt must not trigger a second launch.
+                return run(&alias.to_string_lossy(), "-w new", admin);
+            }
+        }
+        return system_tool(r"WindowsPowerShell\v1.0\powershell.exe", admin);
+    }
     let mut buf = [0u16; 512];
-    let n = unsafe { if name == "explorer.exe" { GetWindowsDirectoryW(Some(&mut buf)) } else { GetSystemDirectoryW(Some(&mut buf)) } } as usize;
+    let n = unsafe {
+        if name == "explorer.exe" {
+            GetWindowsDirectoryW(Some(&mut buf))
+        } else {
+            GetSystemDirectoryW(Some(&mut buf))
+        }
+    } as usize;
     if n == 0 || n >= buf.len() {
         return false;
     }

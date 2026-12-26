@@ -87,7 +87,6 @@ fn items(st: &State, monitor: isize, m: &Menu) -> Vec<Option<Item>> {
             vec![i(g::WINDOW, tr("Open"), Act::Url(path.clone())), i(g::FOLDER, tr("Show in folder"), Act::Reveal(path.clone())), i(g::COPY, tr("Copy the path"), Act::Copy(path.clone()))]
         }
         Menu::Tools => {
-            let ps = r"WindowsPowerShell\v1.0\powershell.exe";
             vec![
                 i(g::APPS, tr("Installed apps"), Act::Url("ms-settings:appsfeatures".into())),
                 i(g::POWER, tr("Power and sleep"), Act::Url("ms-settings:powersleep".into())),
@@ -97,8 +96,8 @@ fn items(st: &State, monitor: isize, m: &Menu) -> Vec<Option<Item>> {
                 i(g::ETHERNET, tr("Network and internet"), Act::Url("ms-settings:network".into())),
                 i(g::DISK, tr("Disk Management"), Act::SystemTool("diskmgmt.msc", false)),
                 i(g::WINDOW, tr("Computer Management"), Act::SystemTool("compmgmt.msc", false)),
-                i(g::CODE, "Windows PowerShell", Act::SystemTool(ps, false)),
-                i(g::SHIELD, &format!("PowerShell · {}", tr("Run as administrator")), Act::SystemTool(ps, true)),
+                i(g::CODE, tr("Terminal"), Act::SystemTool("wt.exe", false)),
+                i(g::SHIELD, tr("Terminal (Admin)"), Act::SystemTool("wt.exe", true)),
                 None,
                 i(g::SPEED, tr("Task Manager"), Act::SystemTool("taskmgr.exe", false)),
                 i(g::SETTINGS, tr("Windows settings"), Act::Url("ms-settings:".into())),

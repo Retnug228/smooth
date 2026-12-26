@@ -564,3 +564,5 @@ Disk Management = Quản lý đĩa
 Computer Management = Quản lý máy tính
 File Explorer = File Explorer
 Run… = Chạy…
+Terminal = Thiết bị đầu cuối
+Terminal (Admin) = Thiết bị đầu cuối (Quản trị viên)

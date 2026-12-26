@@ -563,3 +563,5 @@ Disk Management = Disk Yönetimi
 Computer Management = Bilgisayar Yönetimi
 File Explorer = Dosya Gezgini
 Run… = Çalıştır…
+Terminal = Terminal
+Terminal (Admin) = Terminal (Yönetici)

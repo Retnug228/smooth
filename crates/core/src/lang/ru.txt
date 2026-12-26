@@ -560,3 +560,5 @@ Disk Management = Управление дисками
 Computer Management = Управление компьютером
 File Explorer = Проводник
 Run… = Выполнить…
+Terminal = Терминал
+Terminal (Admin) = Терминал (Администратор)

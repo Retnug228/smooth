@@ -563,3 +563,5 @@ Disk Management = 磁盘管理
 Computer Management = 计算机管理
 File Explorer = 文件资源管理器
 Run… = 运行…
+Terminal = 终端
+Terminal (Admin) = 终端(管理员)

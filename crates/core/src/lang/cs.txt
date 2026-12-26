@@ -561,3 +561,5 @@ Disk Management = Správa disků
 Computer Management = Správa počítače
 File Explorer = Průzkumník souborů
 Run… = Spustit…
+Terminal = Terminál
+Terminal (Admin) = Terminál (správce)

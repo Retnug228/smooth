@@ -561,3 +561,5 @@ Disk Management = Datenträgerverwaltung
 Computer Management = Computerverwaltung
 File Explorer = Explorer
 Run… = Ausführen…
+Terminal = Terminal
+Terminal (Admin) = Terminal (Administrator)

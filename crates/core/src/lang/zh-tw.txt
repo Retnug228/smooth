@@ -563,3 +563,5 @@ Disk Management = 磁碟管理
 Computer Management = 電腦管理
 File Explorer = 檔案總管
 Run… = 執行…
+Terminal = 終端機
+Terminal (Admin) = 終端機 (系統管理員)
