@@ -128,6 +128,19 @@ impl App {
                 self.close(false);
                 wins::activate(h);
             }
+            Act::RunDialog => {
+                self.close(false);
+                util::thread("run", || {
+                    taskbar::run_dialog();
+                });
+            }
+            Act::SystemTool(name, admin) => {
+                self.expect();
+                self.close(false);
+                util::thread("system-tool", move || {
+                    util::system_tool(name, admin);
+                });
+            }
             Act::ShowDesktop => self.show_desktop(),
             Act::CloseWindow(h) => {
                 wins::close(h);

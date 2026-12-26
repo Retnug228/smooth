@@ -51,7 +51,7 @@ pub fn size(st: &State, ctx: Ctx) -> (f32, f32) {
         y += 36.0 + 10.0 + LIST + 10.0;
     }
     if h.calendar {
-        y += 34.0 + 22.0 + weeks(st) as f32 * 40.0 + 8.0 + agenda_height(st) + 8.0 + 40.0 + PAD - 4.0;
+        y += calendar_height(st) + PAD - 4.0;
     }
     (W, y.min(ctx.h - 24.0))
 }
@@ -71,10 +71,12 @@ pub fn draw(ui: &mut Ui) {
         ui.spot(b, &tr("Update to {}").replace("{}", &r.version.to_string()), 15.0, Act::Open(What::Update));
         head.cut_right(8.0);
     }
-    let time = st.clock(minutes(st.now));
-    let w = ui.p.measure(&time, 30.0, 600) + 6.0;
-    ui.right(&time, head.cut_right(w), 30.0, 600, c.text);
-    head.cut_right(10.0);
+    if h.clock {
+        let time = st.clock(minutes(st.now));
+        let w = ui.p.measure(&time, 30.0, 600) + 6.0;
+        ui.right(&time, head.cut_right(w), 30.0, 600, c.text);
+        head.cut_right(10.0);
+    }
     ui.text(&greeting(st), rect(head.x, head.y + 2.0, head.w, 26.0), 19.0, 600, c.text);
     ui.text(&capital(&long_date(st.today())), rect(head.x, head.y + 28.0, head.w, 18.0), 12.5, 400, c.dim);
 
@@ -349,6 +351,29 @@ pub fn body(ui: &mut Ui) {
             ui.button(a.center(170.0, 28.0), None, tr("Clear everything"), Kind::Quiet, Act::NotesClear);
         }
     }
+}
+
+fn calendar_height(st: &State) -> f32 {
+    34.0 + 22.0 + weeks(st) as f32 * 40.0 + 8.0 + agenda_height(st) + 8.0 + 40.0
+}
+
+const CLOCK_HEADER: f32 = 58.0;
+
+pub fn calendar_size(st: &State, ctx: Ctx) -> (f32, f32) {
+    (W.min(ctx.w - 24.0), (calendar_height(st) + CLOCK_HEADER + PAD * 2.0).min(ctx.h - 24.0))
+}
+
+pub fn draw_calendar(ui: &mut Ui) {
+    let mut area = ui.p.area().inset(PAD, PAD);
+    let mut header = area.cut_top(CLOCK_HEADER);
+    let line = header.y + 48.0;
+    header.h = 38.0;
+    let time = smooth_core::date::clock_seconds(ui.st.now);
+    let clock = header.cut_left(148.0);
+    ui.text(&time, clock, 30.0, 600, ui.c.text);
+    ui.right(&capital(&long_date(ui.st.today())), header, 13.0, 400, ui.c.dim);
+    ui.p.fill(rect(area.x, line, area.w, 1.0), 0.0, ui.c.line);
+    calendar(ui, area);
 }
 
 fn calendar(ui: &mut Ui, mut a: Rect) {

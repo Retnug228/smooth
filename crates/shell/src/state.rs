@@ -25,6 +25,8 @@ use std::time::{Duration, Instant};
 pub enum What {
     Island(Island),
     Home,
+    Calendar,
+    Tools,
     Start,
     Code,
     /// What was copied, to choose from.
@@ -65,6 +67,7 @@ pub enum Menu {
     Uninstall(String),
     File(String),
     Bar,
+    Tools,
     Power,
     /// The languages to choose from.
     Language,
@@ -171,6 +174,8 @@ pub enum Act {
     EndTask(String),
     EndProcess(u32),
     Window(isize),
+    RunDialog,
+    SystemTool(&'static str, bool),
     ShowDesktop,
     CloseWindow(isize),
     Media(os::media::Cmd),

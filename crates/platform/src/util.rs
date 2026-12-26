@@ -242,6 +242,21 @@ pub fn monitor_at(x: i32, y: i32) -> isize {
     unsafe { MonitorFromPoint(POINT { x, y }, MONITOR_DEFAULTTONEAREST).0 as isize }
 }
 
+/// Resolve built-in Win+X commands without searching the working directory.
+pub fn system_tool(name: &'static str, admin: bool) -> bool {
+    use windows::Win32::System::SystemInformation::{GetSystemDirectoryW, GetWindowsDirectoryW};
+    let mut buf = [0u16; 512];
+    let n = unsafe { if name == "explorer.exe" { GetWindowsDirectoryW(Some(&mut buf)) } else { GetSystemDirectoryW(Some(&mut buf)) } } as usize;
+    if n == 0 || n >= buf.len() {
+        return false;
+    }
+    let dir = std::path::PathBuf::from(String::from_utf16_lossy(&buf[..n]));
+    if name.ends_with(".msc") {
+        return run(&dir.join("mmc.exe").to_string_lossy(), &format!("\"{}\"", dir.join(name).display()), false);
+    }
+    run(&dir.join(name).to_string_lossy(), "", admin)
+}
+
 /// Open anything the shell can open: a path, a link, `ms-settings:` pages.
 pub fn open(target: &str) -> bool {
     run(target, "", false)

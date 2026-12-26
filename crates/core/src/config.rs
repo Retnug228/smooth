@@ -153,6 +153,7 @@ pub struct General {
     pub size: Size,
     pub replace_taskbar: bool,
     pub win_key: bool,
+    pub win_x: bool,
     pub alt_tab: bool,
     pub media_keys: bool,
     /// Win+V opens our list of copied things.
@@ -188,6 +189,8 @@ pub struct Bar {
     pub all_screens: bool,
     /// Only with a bar on every screen.
     pub apps_on: AppsOn,
+    pub show_date: bool,
+    pub show_time: bool,
     /// Open panels beside the bar without moving its islands.
     pub floating_panels: bool,
     pub hide: Hide,
@@ -235,6 +238,7 @@ pub struct Home {
     pub stash: bool,
     pub todo: bool,
     pub notifications: bool,
+    pub clock: bool,
     pub calendar: bool,
     pub focus_minutes: i64,
 }
@@ -310,6 +314,7 @@ impl Default for General {
             size: Size::Normal,
             replace_taskbar: true,
             win_key: true,
+            win_x: true,
             alt_tab: true,
             media_keys: true,
             clips_key: true,
@@ -343,6 +348,8 @@ impl Default for Bar {
             order: vec![Disk, Memory, Cpu, Status, Pill, Apps, Ai],
             all_screens: true,
             apps_on: AppsOn::Everywhere,
+            show_date: true,
+            show_time: true,
             floating_panels: false,
             hide: Hide::Never,
             reserve_space: true,
@@ -361,7 +368,7 @@ impl Default for Bar {
 }
 impl Default for Home {
     fn default() -> Self {
-        Self { media: true, timer: true, stash: true, todo: true, notifications: true, calendar: true, focus_minutes: 25 }
+        Self { media: true, timer: true, stash: true, todo: true, notifications: true, clock: true, calendar: false, focus_minutes: 25 }
     }
 }
 impl Default for WeatherCfg {
@@ -490,6 +497,14 @@ mod tests {
         assert!(!saved.bar.magnify);
     }
 
+    #[test]
+    fn independent_calendar_and_tools_settings() {
+        let c = Config::default();
+        assert!(c.bar.show_time && c.bar.show_date && c.home.clock && !c.home.calendar && c.general.win_x);
+        let c = Config::parse("[general]\nwin_x=false\n[bar]\nshow_time=false\n[home]\ncalendar=true\nclock=false");
+        assert!(!c.general.win_x && c.bar.show_date && !c.bar.show_time && c.home.calendar && !c.home.clock);
+        assert_eq!(Config::parse(&toml::to_string(&c).unwrap()), c);
+    }
     #[test]
     fn round_trip() {
         let mut c = Config::default();

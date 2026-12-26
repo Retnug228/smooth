@@ -86,6 +86,30 @@ fn items(st: &State, monitor: isize, m: &Menu) -> Vec<Option<Item>> {
         Menu::File(path) => {
             vec![i(g::WINDOW, tr("Open"), Act::Url(path.clone())), i(g::FOLDER, tr("Show in folder"), Act::Reveal(path.clone())), i(g::COPY, tr("Copy the path"), Act::Copy(path.clone()))]
         }
+        Menu::Tools => {
+            let ps = r"WindowsPowerShell\v1.0\powershell.exe";
+            vec![
+                i(g::APPS, tr("Installed apps"), Act::Url("ms-settings:appsfeatures".into())),
+                i(g::POWER, tr("Power and sleep"), Act::Url("ms-settings:powersleep".into())),
+                i(g::CLOCK, tr("Event Viewer"), Act::SystemTool("eventvwr.msc", false)),
+                i(g::INFO, tr("About this PC"), Act::Url("ms-settings:about".into())),
+                i(g::SCREEN, tr("Device Manager"), Act::SystemTool("devmgmt.msc", false)),
+                i(g::ETHERNET, tr("Network and internet"), Act::Url("ms-settings:network".into())),
+                i(g::DISK, tr("Disk Management"), Act::SystemTool("diskmgmt.msc", false)),
+                i(g::WINDOW, tr("Computer Management"), Act::SystemTool("compmgmt.msc", false)),
+                i(g::CODE, "Windows PowerShell", Act::SystemTool(ps, false)),
+                i(g::SHIELD, &format!("PowerShell · {}", tr("Run as administrator")), Act::SystemTool(ps, true)),
+                None,
+                i(g::SPEED, tr("Task Manager"), Act::SystemTool("taskmgr.exe", false)),
+                i(g::SETTINGS, tr("Windows settings"), Act::Url("ms-settings:".into())),
+                i(g::FOLDER, tr("File Explorer"), Act::SystemTool("explorer.exe", false)),
+                i(g::SEARCH, tr("Search"), Act::Open(What::Start)),
+                i(g::WINDOW, tr("Run…"), Act::RunDialog),
+                None,
+                i(g::POWER, tr("Power"), Act::Open(What::Menu(Menu::Power))),
+                i(g::SCREEN, tr("Show desktop"), Act::ShowDesktop),
+            ]
+        }
         Menu::Bar => {
             let mut v = vec![];
             if st.update.newer().is_some() {
@@ -159,23 +183,35 @@ fn items(st: &State, monitor: isize, m: &Menu) -> Vec<Option<Item>> {
     }
 }
 
+fn row_height(ctx: Ctx, m: &Menu, items: &[Option<Item>]) -> f32 {
+    if !matches!(m, Menu::Tools) {
+        return ROW;
+    }
+    let rows = items.iter().flatten().count();
+    let space = ctx.h - 96.0 - (items.len() - rows) as f32 * GAP;
+    (space / rows as f32).clamp(16.0, ROW)
+}
+
 pub fn size(st: &State, sh: &Shared, ctx: Ctx, m: &Menu) -> (f32, f32) {
     let v = items(st, ctx.monitor, m);
+    let row = row_height(ctx, m, &v);
     let w = v.iter().flatten().map(|i| sh.measure(&i.label, 13.0, if i.glyph == QUESTION { 600 } else { 400 }, None).0 - if i.glyph == QUESTION { 28.0 } else { 0.0 });
     let w = w.fold(120.0, f32::max).min(320.0);
-    (w.ceil() + 68.0, v.iter().map(|i| if i.is_some() { ROW } else { GAP }).sum::<f32>() + 14.0)
+    (w.ceil() + 68.0, v.iter().map(|i| if i.is_some() { row } else { GAP }).sum::<f32>() + 14.0)
 }
 
 pub fn draw(ui: &mut Ui, m: &Menu) {
     let c = ui.c;
     let mut a = ui.p.area().inset(7.0, 7.0);
-    for i in items(ui.st, ui.ctx.monitor, m) {
+    let items = items(ui.st, ui.ctx.monitor, m);
+    let row = row_height(ui.ctx, m, &items);
+    for i in items {
         let Some(i) = i else {
             let r = a.cut_top(GAP);
             ui.p.fill(rect(r.x + 8.0, r.cy() - 0.5, r.w - 16.0, 1.0), 0.0, c.line);
             continue;
         };
-        let r = a.cut_top(ROW);
+        let r = a.cut_top(row);
         if i.glyph == QUESTION {
             ui.text(&i.label, r.inset(11.0, 0.0), 13.0, 600, c.text);
             continue;

@@ -84,6 +84,12 @@ pub fn stamp(secs: i64) -> String {
     format!("{} {:02}{:02}{:02}", Date::of(secs).key(), s / 3600, s / 60 % 60, s % 60)
 }
 
+/// Local wall clock, always 24-hour and zero-padded in the calendar.
+pub fn clock_seconds(local: i64) -> String {
+    let s = local.rem_euclid(DAY);
+    format!("{:02}:{:02}:{:02}", s / 3600, s / 60 % 60, s % 60)
+}
+
 pub fn clock(minutes: i64, h24: bool) -> String {
     let (h, m) = (minutes / 60 % 24, minutes % 60);
     if h24 {
@@ -139,6 +145,12 @@ mod tests {
         assert_eq!(Date::new(2026, 12, 24).week_start(false), Date::new(2026, 12, 20));
         assert_eq!(Date::new(2026, 1, 31).add_months(1), Date::new(2026, 2, 28));
         assert_eq!(Date::new(2026, 1, 15).add_months(-1), Date::new(2025, 12, 15));
+    }
+    #[test]
+    fn calendar_clock_rolls_over_at_midnight() {
+        assert_eq!(clock_seconds(DAY - 1), "23:59:59");
+        assert_eq!(clock_seconds(DAY), "00:00:00");
+        assert_eq!(clock_seconds(DAY + 3723), "01:02:03");
     }
     #[test]
     fn formats() {
