@@ -57,7 +57,12 @@ fn shortcut() -> PathBuf {
 
 /// Ask the running copy to leave, and wait until its file is free.
 fn stop(file: &Path) -> Done {
-    call(Call::Quit);
+    // A portable copy can still be saving the profile even if the destination is free.
+    if let Some(pid) = call(Call::Quit) {
+        if !crate::guard::ended(pid, Duration::from_secs(10)) {
+            return Err(wrong(tr("Smooth is still running")));
+        }
+    }
     for _ in 0..60 {
         if !file.exists() || std::fs::OpenOptions::new().write(true).open(file).is_ok() {
             return Ok(());

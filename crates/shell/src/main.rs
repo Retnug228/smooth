@@ -39,10 +39,24 @@ const HELP: &str = "smooth [option]
 /// How long to wait for Explorer where there is nothing else to do.
 const PATIENCE: Duration = Duration::from_secs(2);
 
+/// The setup copy uses the same installer as --install. Once copied to
+/// Programs/Smooth/smooth.exe it starts normally, including on sign-in.
+fn setup_name(name: &std::ffi::OsStr) -> bool {
+    name.eq_ignore_ascii_case("Smooth-Setup.exe")
+}
+
+#[test]
+fn setup_only_for_the_packaged_name() {
+    assert!(setup_name("smooth-setup.exe".as_ref()));
+    assert!(!setup_name("smooth.exe".as_ref()));
+    assert!(!setup_name("smooth.new.exe".as_ref()));
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let arg = |i: usize| args.get(i).map_or("", |s| s.as_str());
-    let first = arg(0);
+    let setup = args.is_empty() && std::env::current_exe().ok().is_some_and(|p| p.file_name().is_some_and(setup_name));
+    let first = if setup { "--install" } else { arg(0) };
     if matches!(first, "--render" | "--help" | "-h" | "/?" | "--version") {
         // A program without a console can still write to the one it was started from.
         let _ = unsafe { AttachConsole(ATTACH_PARENT_PROCESS) };
