@@ -3,6 +3,12 @@
 What is under a version here becomes the text of its release, and what the program shows before it updates. So it is written for
 those who use Smooth: what they will notice, in plain words.
 
+## 0.6.2
+
+- Календарь, быстрые настройки, «Пуск» и виджеты по умолчанию открываются отдельно от панели задач. Дата, время и значки остаются на месте.
+- При просмотре скриншота панель остаётся видимой. Вернуть прежний режим можно в настройках панели задач.
+- Обновления этой сборки теперь проверяются в Retnug228/smooth.
+
 ## 0.6.1
 
 - Обновлены русские подписи в настройках и на панели задач.

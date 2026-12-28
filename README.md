@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/images/banner.webp" width="100%" alt="The bar over three wallpapers: its glass takes their colours while the pill shows music, a message and the volume"></p>
 <h1 align="center">Smooth</h1>
 
-**Сборка Retnug228 0.6.1 от 26 декабря 2026 года.** Изменены русские подписи, меню Win+X и календарь.
+**Сборка Retnug228 0.6.2 от 28 декабря 2026 года.** Панели открываются над островками, оставляя дату, время и значки на месте.
 [Настройки и особенности этой версии](docs/RU.md). Ссылка Download ведёт к релизам этой сборки.
 
 
