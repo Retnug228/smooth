@@ -414,7 +414,7 @@ impl Overlay {
                 What::Menu(_) => layout::at(st, cx.ctx, p.from.x, p.from.y, s),
                 // Magnified apps reach above the bar.
                 What::Tip(_) => layout::above(st, cx.ctx, p.from, s, if apps.is_some_and(|a| a.contains(p.from.cx(), p.from.cy())) { 19.0 } else { 9.0 }),
-                w if st.cfg.bar.floating_panels && panel_owner(w).is_some() => layout::popover(st, cx.ctx, p.from, s),
+                w if st.cfg.bar.floating_panels && (panel_owner(w).is_some() || matches!(w, What::Widget(_) | What::Weather | What::Windows(_))) => layout::popover(st, cx.ctx, p.from, s),
                 _ => layout::above(st, cx.ctx, p.from, s, 10.0),
             }
         };
@@ -989,13 +989,16 @@ mod tests {
     fn floating_panels_leave_their_islands_in_place() {
         let look = smooth_platform::util::SystemLook { dark: true, transparency: true, animations: true, h24: true, language: "en", accent: None };
         let mut st = State::new(Default::default(), look);
-        for floating in [false, true, false] {
+        assert!(st.cfg.bar.floating_panels);
+        for floating in [true, false, true] {
             st.cfg.bar.floating_panels = floating;
             for what in [What::Tools, What::Start, What::Home, What::Clips, What::Code, What::Shot, What::Update] {
                 assert_eq!(grows_from(&st, &what), (!floating).then_some(Island::Pill));
             }
             assert_eq!(grows_from(&st, &What::Calendar), (!floating).then_some(Island::Status));
-            assert_eq!(grows_from(&st, &What::Quick(Quick::Main)), (!floating).then_some(Island::Status));
+            for page in [Quick::Main, Quick::Tray, Quick::Wifi, Quick::Bluetooth, Quick::Sound, Quick::Power] {
+                assert_eq!(grows_from(&st, &What::Quick(page)), (!floating).then_some(Island::Status));
+            }
             assert_eq!(grows_from(&st, &What::Widget(Island::Github)), None);
         }
     }

@@ -192,6 +192,9 @@ pub struct Bar {
     pub show_date: bool,
     pub show_time: bool,
     /// Open panels beside the bar without moving its islands.
+    // Old builds persisted floating_panels=false even for untouched settings.
+    // Use a fresh key so an explicit opt-out in this version still survives a restart.
+    #[serde(rename = "float_above_bar")]
     pub floating_panels: bool,
     pub hide: Hide,
     /// Only while the bar never hides.
@@ -350,7 +353,7 @@ impl Default for Bar {
             apps_on: AppsOn::Everywhere,
             show_date: true,
             show_time: true,
-            floating_panels: false,
+            floating_panels: true,
             hide: Hide::Never,
             reserve_space: true,
             icon_size: 26.0,
@@ -511,8 +514,10 @@ mod tests {
         c.bar.icons.insert("app".into(), "C:\\x.png".into());
         c.weather.town = Some(Town { name: "Łódź".into(), region: "PL".into(), lat: 51.7, lon: 19.4 });
         c.bar.pins = Some(vec!["a".into()]);
-        assert!(!Config::parse("[bar]\nall_screens = false").bar.floating_panels);
-        c.bar.floating_panels = true;
+        assert!(Config::parse("[bar]\nall_screens = false").bar.floating_panels);
+        let old = Config::parse("[bar]\nfloating_panels = false\nshow_time = false");
+        assert!(old.bar.floating_panels && !old.bar.show_time);
+        c.bar.floating_panels = false;
         assert!(!c.bar.order.contains(&Island::ShowDesktop));
         c.bar.order.push(Island::ShowDesktop);
         assert_eq!(Config::parse(&toml::to_string_pretty(&c).unwrap()), c);
